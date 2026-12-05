@@ -12,7 +12,7 @@ Strata 引擎跑 **Qwen4-35B-A3B-UD-IQ4_XS**（UD-IQ4_XS 量化、Q8 engram/PLE�
 ## 硬件环境（2026-12-06 实读）
 
 - CPU: Intel Xeon E5-2686 v4 @ 2.30GHz，36 线程；主板 HUANANZHI
-- 内存: 4 × 32 GiB DDR3 ECC REG 1866 MT/s（dmidecode 实测，配置电压 1.2V），A1/B1/C1/D1 四槽全插；MemTotal 125.6 GiB
+- 内存: 128 GB 物理（4 × 32 GB DDR3 ECC REG 1866 MT/s，配置电压 1.2V，A1/B1/C1/D1 四槽全插）；MemTotal 读 125.6 GiB，差额是内核预留
 - GPU: Tesla V100-SXM2-16GB（SM70 / Volta），驱动 580.178.04，CUDA 12
 - 显存分配: `--vram-reserve-mib 1280`；KV int8 常驻 32768 token（见配置）
 - 权重经内存映射加载（磁盘型号与挂载按老大要求不写）
