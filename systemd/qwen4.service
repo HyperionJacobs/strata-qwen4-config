@@ -1,0 +1,22 @@
+[Unit]
+Description=Strata Qwen4-35B-A3B (UD-IQ4_XS, Q8 engram, DFlash2/MTP) port 8080
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/zhou/.local/share/strata/components/control/0.1.74.4
+Environment=HOME=/home/zhou
+Environment=STRATA_SM70_TABLE=1
+Environment=STRATA_ROUTE_TAIL_SKIP=7
+# profile 走软链 /home/zhou/setup/qwen4-current.json
+ExecStart=/home/zhou/.local/share/strata/components/control/0.1.74.4/python/bin/python3.12 /home/zhou/.local/share/strata/components/control/0.1.74.4/strata.py serve --profile /home/zhou/setup/qwen4-current.json
+Restart=on-failure
+RestartSec=20
+TimeoutStartSec=0
+TimeoutStopSec=30
+KillMode=mixed
+StandardOutput=append:/home/zhou/setup/qwen4.log
+StandardError=append:/home/zhou/setup/qwen4.log
+
+[Install]
+WantedBy=default.target

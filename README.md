@@ -1,0 +1,37 @@
+# strata-qwen4-config
+
+Strata 引擎跑 **Qwen4-35B-A3B-UD-IQ4_XS**（UD-IQ4_XS 量化、Q8 engram/PLE、MTP 投机草稿）的完整配置快照。
+公开仓库；**api_key 已替换为 `REDACTED`**，其余字段原样。
+
+## 引擎
+
+- 组件: `strata-q4-lite`（control 0.1.74.4），引擎二进制 engine 0.1.73
+- 服务: 用户级 systemd `qwen4.service`，监听 8080，`systemctl --user start qwen4.service`
+- 模型 id: `Qwen4-35B-A3B-UD-IQ4_XS`（strict_model，别名已删）
+
+## 硬件环境
+
+- GPU: Tesla V100 SXM2 16 GB (SM70, CUDA 12)
+- 内存: 94.1 GiB DDR3L ECC REG（双阵列拓扑，非三通道）
+- 磁盘权重 + 内存映射加载；显存常驻 KV 见配置 `--kv-resident`
+
+## 配置要点（profiles/qwen4-current.json）
+
+- `--max-context 1048576`（1M 窗口）、`--kv int8`、`--kv-resident 32768`
+- `--mtp <rt-q4_0>` + `--mtp-hnorm stream` + `--spec 4` + `--spec-min-p 0.65` + `--lookup-chain 4`（MTP 投机解码）
+- `--ple-gguf` Q8 engram 表、`--ple-io direct`、`--expert-cache auto`、`--prefill auto`
+- `--vram-reserve-mib 1280`、`--conversation-cache-mib 40960`（2 槽、≥8192 token 才入缓存）
+- 视觉子进程单独拉起（`vision` 段，mmproj F16，CPU 跑）
+- 学习过的专家画像 `--expert-profile-learned.bin` 在引擎侧读写
+
+## 性能（本机实测）
+
+- 2026-12-06 01:1x，agent 空闲、无其他负载，`/v1/chat/completions` 流式，300 token 输出 × 2 轮：
+  - decode **108.3 / 109.9 tok/s**
+  - TTFT 2.23 s（冷）/ 0.11 s（前缀缓存命中，`--conversation-cache` 生效）
+- 注：300 token 短输出、投机解码开启；长上下文与高并发下的数字会低一些，未测。
+
+## 脱敏说明
+
+- `api_key` → `REDACTED`
+- 其余路径/参数原样保留；`allowed_hosts` 里的主机名与内网地址不含凭据，保留。
